@@ -23,8 +23,8 @@ const GameBoard = (function() {
 
 const GameManager = (function() {
 
-    let p1 = createPlayer("x");
-    let p2 = createPlayer("o");
+    let p1 = createPlayer("X");
+    let p2 = createPlayer("O");
     let currentPlayer = p1;
 
     const checkWin = () => {
@@ -72,6 +72,12 @@ const DisplayManager = (function() {
         })
 
         header.innerHTML = `Player ${GameManager.getActivePlayer().marker} turn`;
+
+        if (GameManager.getActivePlayer().marker === 'O') {
+            GameManager.switchTurn();
+            header.innerHTML = 'Player X turn';
+        }
+
     }
 
     cells.forEach(cell => {
@@ -80,7 +86,7 @@ const DisplayManager = (function() {
 
             cell.style.pointerEvents = 'none';
 
-            if (GameManager.getActivePlayer().marker === 'x') {
+            if (GameManager.getActivePlayer().marker === 'X') {
                 header.innerHTML = `Player O turn`;
             }
             else {
@@ -91,18 +97,20 @@ const DisplayManager = (function() {
             GameBoard.setBoard(cellIndex, GameManager.getActivePlayer().marker);
             console.log(GameBoard.board)
             if (GameManager.checkWin()) {
-                header.innerHTML = `Player ${GameManager.getActivePlayer().marker} Wins`
+                
                 GameManager.getActivePlayer().addScore();
 
                 cells.forEach(cell => {
                     cell.style.pointerEvents = 'none';
                 })
 
-                if (GameManager.getActivePlayer().marker === 'x') {
+
+                if (GameManager.getActivePlayer().marker === 'X') {
                     playerXScore.innerHTML = `Player X Score: ${GameManager.getActivePlayer().getScore()}`;
-                    GameManager.switchTurn();
+                    header.innerHTML = `Player X Wins`;
                 }
                 else {
+                    header.innerHTML = `Player O Wins`;
                     playerOScore.innerHTML = `Player O Score: ${GameManager.getActivePlayer().getScore()}`;
                 }
 
