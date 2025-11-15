@@ -39,11 +39,14 @@ const GameManager = (function() {
         );
     };
 
+    const isTie = () => {return GameBoard.board.slice(1).every(cell => cell !== null)}
+
     const switchTurn = () => currentPlayer = currentPlayer === p1 ? p2 : p1;
     const getActivePlayer = () => currentPlayer;
     const placeMarker = (index) => GameBoard.setBoard(index, currentPlayer.marker);
+    
 
-    return { p1, p2, switchTurn, getActivePlayer, placeMarker, checkWin }
+    return { switchTurn, getActivePlayer, placeMarker, checkWin, isTie }
 })();
 
 
@@ -54,35 +57,58 @@ const DisplayManager = (function() {
     let playerXScore = document.querySelector('.player-x');
     let playerOScore = document.querySelector('.player-o');
 
+
+    resetBtn.addEventListener('click', () => {
+        DisplayManager.resetBoard();
+        GameBoard.resetBoard();
+    })
+
     let cells = document.querySelectorAll('.cell');
 
     const resetBoard = () => {
         cells.forEach(cell => {
             cell.innerHTML = '';
+            cell.style.pointerEvents = 'auto'
         })
+
+        header.innerHTML = `Player ${GameManager.getActivePlayer().marker} turn`;
     }
 
     cells.forEach(cell => {
         cell.addEventListener('click', (event) => {
             let cellIndex = event.target.dataset.cellindex;
+
+            cell.style.pointerEvents = 'none';
+
+            if (GameManager.getActivePlayer().marker === 'x') {
+                header.innerHTML = `Player O turn`;
+            }
+            else {
+                header.innerHTML = `Player X turn`;
+            }
+
             cell.innerHTML = GameManager.getActivePlayer().marker;
             GameBoard.setBoard(cellIndex, GameManager.getActivePlayer().marker);
             console.log(GameBoard.board)
             if (GameManager.checkWin()) {
-                console.log('clicked')
-                header.innerHTML = `Player 
-                ${GameManager.getActivePlayer().marker} Wins`
-                DisplayManager.resetBoard();
-                GameBoard.resetBoard();
+                header.innerHTML = `Player ${GameManager.getActivePlayer().marker} Wins`
                 GameManager.getActivePlayer().addScore();
+
+                cells.forEach(cell => {
+                    cell.style.pointerEvents = 'none';
+                })
 
                 if (GameManager.getActivePlayer().marker === 'x') {
                     playerXScore.innerHTML = `Player X Score: ${GameManager.getActivePlayer().getScore()}`;
+                    GameManager.switchTurn();
                 }
                 else {
                     playerOScore.innerHTML = `Player O Score: ${GameManager.getActivePlayer().getScore()}`;
                 }
 
+            }
+            else if (GameManager.isTie()) {
+                header.innerHTML = 'It is a tie'
             }
             GameManager.switchTurn();
         })
